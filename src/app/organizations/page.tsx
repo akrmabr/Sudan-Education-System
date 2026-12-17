@@ -44,7 +44,8 @@ async function OrganizationMembers({db,orgId,org}:{db:Awaited<ReturnType<typeof 
  const [{data:rows},{data:invitations},{count:courseCount},{data:deliveries}]=await Promise.all([
   db.rpc("list_organization_members",{p_organization_id:orgId}),
   db.rpc("list_organization_invitations",{p_organization_id:orgId}),
-  db.from("courses").select("id",{count:"exact",head:true}).eq("organization_id",orgId)
+  db.from("courses").select("id",{count:"exact",head:true}).eq("organization_id",orgId),
+  db.rpc("list_organization_email_deliveries",{p_organization_id:orgId})
  ]);
  return <div className="mt-5 border-t pt-4">
   <h4 className="font-bold">ملخص المؤسسة</h4>
