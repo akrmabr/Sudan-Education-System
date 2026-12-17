@@ -23,7 +23,7 @@ export default async function InstructorHome({ searchParams }: { searchParams: P
   return <main dir="rtl" className="mx-auto max-w-6xl p-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <Link href="/" className="font-black text-forest">SUDAN EDUCATION</Link>
-      <nav className="flex gap-4 text-sm font-bold"><Link href="/dashboard">لوحة المتعلم</Link><Link href="/courses">الدورات</Link><Link href="/instructor/payments">طلبات الدفع</Link></nav>
+      <nav className="flex gap-4 text-sm font-bold"><Link href="/dashboard">لوحة المتعلم</Link><Link href="/courses">الدورات</Link><Link href="/instructor/payments">طلبات الدفع</Link><Link href="/instructor/live-sessions">الفصول الافتراضية</Link></nav>
     </header>
     <section className="mt-9 rounded-3xl bg-ink p-8 text-white">
       <p className="text-emerald-200">مساحة التدريس</p>
