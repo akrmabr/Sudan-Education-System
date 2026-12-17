@@ -8,10 +8,13 @@ export default async function InstructorHome({ searchParams }: { searchParams: P
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role } = await db.from("user_roles").select("role")
-    .eq("user_id", user.id).in("role", ["instructor", "organization_admin", "platform_admin"])
-    .limit(1).maybeSingle();
-  if (!role) redirect("/dashboard");
+  const [{ data: role }, { data: memberships }] = await Promise.all([
+    db.from("user_roles").select("role").eq("user_id", user.id)
+      .in("role", ["instructor", "organization_admin", "platform_admin"]).limit(1).maybeSingle(),
+    db.from("organization_members").select("organization_id,member_role,organizations(name)")
+      .eq("user_id", user.id).in("member_role", ["owner", "admin", "instructor"]),
+  ]);
+  if (!role && !memberships?.length) redirect("/dashboard");
 
   const { data: courses, error } = await db.from("courses")
     .select("id,title,status,created_at")
@@ -31,6 +34,7 @@ export default async function InstructorHome({ searchParams }: { searchParams: P
       <h2 className="text-xl font-black">إنشاء دورة جديدة</h2>
       {query.error && <p className="mt-3 text-sm text-red-600">تعذر إنشاء الدورة. راجع البيانات وحاول مجدداً.</p>}
       <form action={createCourse} className="mt-5 grid gap-4 md:grid-cols-2">
+        {memberships?.length ? <label className="grid gap-2 text-sm font-bold">المؤسسة التابعة لها الدورة<select name="organizationId" required className="rounded-xl border p-3 font-normal"><option value="">اختر المؤسسة</option>{memberships.map(m => { const org = Array.isArray(m.organizations) ? m.organizations[0] : m.organizations; return org ? <option key={m.organization_id} value={m.organization_id}>{org.name}</option> : null; })}</select></label> : <input type="hidden" name="organizationId" value=""/>}
         <label className="grid gap-2 text-sm font-bold">اسم الدورة<input required minLength={4} maxLength={160} name="title" className="rounded-xl border p-3 font-normal" placeholder="مثال: أساسيات البرمجة"/></label>
         <label className="grid gap-2 text-sm font-bold">الرابط المختصر (اختياري)<input name="slug" maxLength={80} className="rounded-xl border p-3 font-normal" placeholder="programming-basics"/></label>
         <label className="grid gap-2 text-sm font-bold">عنوان فرعي<input name="subtitle" maxLength={200} className="rounded-xl border p-3 font-normal"/></label>
