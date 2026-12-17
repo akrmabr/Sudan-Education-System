@@ -5,8 +5,9 @@ import { enrollInCourse, requestCoursePayment } from "../actions";
 
 type Props = { params: Promise<{ courseId: string }>; searchParams: Promise<{ payment?: string }> };
 
-export default async function CourseDetails({ params }: Props) {
+export default async function CourseDetails({ params, searchParams }: Props) {
   const { courseId } = await params;
+  const query = await searchParams;
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   const { data: course } = await db.from("courses")
@@ -61,9 +62,11 @@ export default async function CourseDetails({ params }: Props) {
             <button className="rounded-xl bg-white px-6 py-3 font-bold text-ink">التحق بالدورة الآن</button>
           </form>}
     </section>
-    { (await Promise.resolve(true)) && <div className="mt-4 space-y-2">
-      {/* Payment feedback is driven by the query string in the action redirect. */}
-    </div>}
+    {query.payment === "pending" && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-amber-800">تم تسجيل طلب الدفع. راجع إدارة المنصة لاعتماد التحويل بعد التحقق منه.</p>}
+    {query.payment === "required" && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-amber-800">هذه الدورة مدفوعة؛ أرسل طلب الدفع أولاً.</p>}
+    {query.payment === "error" && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-700">تعذر إنشاء طلب الدفع. ربما لديك طلب سابق أو أنك مسجل بالفعل.</p>}
+    {query.enrolled === "1" && <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-800">تم تسجيلك في الدورة بنجاح.</p>}
+    {query.enrollment === "error" && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-700">تعذر إكمال التسجيل. حاول مرة أخرى.</p>}
     <div className="mt-9 flex items-center justify-between">
       <h2 className="text-2xl font-black">محتوى الدورة</h2>
       <span className="text-sm text-slate-500">{completed.size} درس مكتمل</span>
