@@ -6,11 +6,15 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function requestCoursePayment(formData: FormData) {
   const courseId = String(formData.get("courseId") || "");
+  const paymentNote = String(formData.get("paymentNote") || "").trim().slice(0, 240);
   if (!courseId) redirect("/courses");
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const { error } = await db.rpc("request_course_payment", { p_course_id: courseId });
+  const { error } = await db.rpc("request_course_payment", {
+    p_course_id: courseId,
+    p_payment_note: paymentNote || null,
+  });
   if (error) redirect(`/courses/${courseId}?payment=error`);
   revalidatePath(`/courses/${courseId}`);
   redirect(`/courses/${courseId}?payment=pending`);
