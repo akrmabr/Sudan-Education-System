@@ -56,7 +56,9 @@ Deno.serve(async (req) => {
     .select("id,status,attempts,next_attempt_at").eq("invitation_id", invitationId).maybeSingle();
   if (!queued) return Response.json({ error: "Email delivery job not found" }, { status: 404, headers: cors });
   if (queued.status === "sent") return Response.json({ status: "sent", duplicate: true }, { headers: cors });
-  if (new Date(queued.next_attempt_at) > new Date()) return Response.json({ status: queued.status, retryAfter: queued.next_attempt_at }, { status: 429, headers: cors });
+  if (queued.status === "sending") return Response.json({ error: "Email is already being sent" }, { status: 409, headers: cors });
+  const forceRetry = bodyForceRetry(req);
+  if (!forceRetry && new Date(queued.next_attempt_at) > new Date()) return Response.json({ status: queued.status, retryAfter: queued.next_attempt_at }, { status: 429, headers: cors });
 
   await admin.from("organization_email_outbox").update({
     status: "sending", attempts: queued.attempts + 1, updated_at: new Date().toISOString(), last_error: null
@@ -89,6 +91,11 @@ Deno.serve(async (req) => {
     return Response.json({ status: "failed", error: message, retryAt }, { status: 502, headers: cors });
   }
 });
+
+function bodyForceRetry(_req: Request): boolean {
+  // Manual retries are authorized by the owner/admin membership check above.
+  return _req.headers.get("x-manual-email-retry") === "true";
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] || char));
