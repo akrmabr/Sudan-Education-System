@@ -923,7 +923,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      publish_assessment: { Args: { p_assessment_id: string }; Returns: boolean }
+      submit_assessment_attempt: { Args: { p_assessment_id: string; p_answers: Json }; Returns: { attempt_id: string; score: number; passed: boolean }[] }
     }
     Enums: {
       app_role:

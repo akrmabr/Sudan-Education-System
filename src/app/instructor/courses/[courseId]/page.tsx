@@ -27,7 +27,7 @@ export default async function ManageCourse({ params, searchParams }: Props) {
     <section className="mt-7 rounded-3xl bg-ink p-7 text-white">
       <p className="text-sm text-emerald-200">إدارة الدورة · {course.status}</p>
       <h1 className="mt-2 text-3xl font-black">{course.title}</h1>
-      <p className="mt-3 text-sm text-emerald-100">أضف هيكل الدورة ومحتواها. تُنشأ الدروس كمسودات ولا تظهر للطلاب قبل النشر.</p>
+      <p className="mt-3 text-sm text-emerald-100">أضف هيكل الدورة ومحتواها. تُنشأ الدروس كمسودات ولا تظهر للطلاب قبل النشر.</p><Link href={`/instructor/courses/${courseId}/assessments`} className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-ink">إدارة الاختبارات والتقييمات</Link>
     </section>
     {query.created && <p className="mt-4 text-emerald-700">تم إنشاء الدورة بنجاح.</p>}
     {query.section && <p className="mt-4 text-emerald-700">تمت إضافة الوحدة.</p>}
