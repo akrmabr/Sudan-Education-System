@@ -1,0 +1,9 @@
+"use client";
+import {useState,type FormEvent} from "react";
+import Link from "next/link";
+import {createClient} from "@/lib/supabase/client";
+export default function ForgotPassword(){
+ const [email,setEmail]=useState("");const [error,setError]=useState("");const [sent,setSent]=useState(false);const [busy,setBusy]=useState(false);
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");setSent(false);try{const {error}=await createClient().auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/update-password`});if(error)throw error;setSent(true);}catch(err){setError(err instanceof Error?err.message:"تعذر إرسال رابط الاستعادة. حاول مرة أخرى.");}finally{setBusy(false);}}
+ return <main dir="rtl" className="grid min-h-screen place-items-center p-5"><form onSubmit={submit} className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl"><Link href="/login" className="font-bold text-forest">← العودة لتسجيل الدخول</Link><h1 className="mt-8 text-3xl font-black">استعادة كلمة المرور</h1><p className="mt-3 text-sm text-slate-600">أدخل بريدك الإلكتروني وسنرسل إليك رابطاً آمناً لإنشاء كلمة مرور جديدة.</p><label className="mt-6 block text-sm font-bold">البريد الإلكتروني<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border p-3" dir="ltr"/></label>{error&&<p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}{sent&&<p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط الاستعادة. افحص صندوق الوارد والرسائل غير المرغوب فيها.</p>}<button disabled={busy} className="mt-6 w-full rounded-xl bg-forest p-3 font-bold text-white">{busy?"جارٍ الإرسال…":"إرسال رابط الاستعادة"}</button></form></main>;
+}
