@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {createOrganization,addMemberByEmail,removeMember,cancelInvitation,updateMemberRole,updateOrganizationDetails} from "./actions";
+import {createOrganization,addMemberByEmail,removeMember,cancelInvitation,retryInvitationEmail,updateMemberRole,updateOrganizationDetails} from "./actions";
 
 type P={searchParams:Promise<{error?:string;created?:string;updated?:string;mail?:string}>};
 type Org={id:string;name:string;slug:string;description:string|null;is_verified:boolean;website_url?:string|null;country_code?:string|null};
@@ -83,10 +83,10 @@ async function OrganizationMembers({db,orgId,org}:{db:Awaited<ReturnType<typeof 
   </div>
   <div className="mt-5"><h5 className="font-bold">الدعوات المعلّقة وحالة البريد</h5>
    {!invitations?.length&&<p className="mt-2 text-sm text-slate-500">لا توجد دعوات معلّقة.</p>}
-   <div className="mt-2 space-y-2">{invitations?.map((i:{invitation_id:string;email:string;member_role:string;expires_at:string})=><div key={i.invitation_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-    <span><b>{i.email}</b> · {i.member_role} · تنتهي {new Date(i.expires_at).toLocaleDateString("ar")} · {deliveries?.find((d:{invitation_id:string;status:string})=>d.invitation_id===i.invitation_id)?.status==="sent"?"تم إرسال البريد": "بانتظار إرسال البريد"}</span>
-    <form action={cancelInvitation}><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="invitationId" value={i.invitation_id}/><button className="font-bold text-red-600">إلغاء الدعوة</button></form>
-   </div>)}</div>
+   <div className="mt-2 space-y-2">{invitations?.map((i:{invitation_id:string;email:string;member_role:string;expires_at:string})=>{const d=deliveries?.find((x:{invitation_id:string})=>x.invitation_id===i.invitation_id) as {status:string;attempts:number;last_error:string|null}|undefined;return <div key={i.invitation_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+    <div><b>{i.email}</b><p>{i.member_role} · تنتهي {new Date(i.expires_at).toLocaleDateString("ar")} · {d?.status==="sent"?"تم إرسال البريد":d?.status==="failed"?"فشل الإرسال": "بانتظار إرسال البريد"}</p>{d&&<p className="mt-1 text-xs text-slate-600">محاولات الإرسال: {d.attempts||0}{d.last_error?` · سبب آخر فشل: ${d.last_error}`:""}</p>}</div>
+    <div className="flex items-center gap-3"><form action={retryInvitationEmail}><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="invitationId" value={i.invitation_id}/><button className="font-bold text-forest">إعادة إرسال</button></form><form action={cancelInvitation}><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="invitationId" value={i.invitation_id}/><button className="font-bold text-red-600">إلغاء الدعوة</button></form></div>
+   </div>})}</div>
   </div>
  </div>;
 }
