@@ -1,0 +1,3 @@
+"use server";
+import {revalidatePath} from "next/cache";import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";
+export async function issueCertificate(f:FormData){const courseId=String(f.get("courseId")||"");if(!courseId)redirect("/certificates");const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");const {error}=await db.rpc("issue_course_certificate",{p_course_id:courseId});if(error)redirect("/certificates?error=not-ready");revalidatePath("/certificates");redirect("/certificates?issued=1");}
