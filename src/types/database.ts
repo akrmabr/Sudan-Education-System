@@ -923,6 +923,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      request_course_payment: { Args: { p_course_id: string }; Returns: { transaction_id: string; amount: number; currency: string }[] }
+      list_pending_course_payments: { Args: Record<PropertyKey, never>; Returns: { transaction_id: string; course_id: string; course_title: string; learner_id: string; learner_name: string; amount: number; currency: string; created_at: string }[] }
+      review_course_payment: { Args: { p_transaction_id: string; p_approve: boolean }; Returns: boolean }
       publish_assessment: { Args: { p_assessment_id: string }; Returns: boolean }
       submit_assessment_attempt: { Args: { p_assessment_id: string; p_answers: Json }; Returns: { attempt_id: string; score: number; passed: boolean }[] }
       issue_course_certificate: { Args: { p_course_id: string }; Returns: { certificate_id: string; certificate_number: string; verification_code: string; issued_at: string }[] }
