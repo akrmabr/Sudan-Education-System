@@ -24,6 +24,10 @@ export default async function CourseDetails({ params }: Props) {
         .eq("course_id", courseId).eq("learner_id", user.id).maybeSingle()
     : { data: null };
 
+  const { data: assessments } = user && enrollment
+    ? await db.from("assessments").select("id,title,passing_score").eq("course_id", courseId).eq("is_published", true).order("created_at")
+    : { data: [] };
+
   const lessonIds = (sections || []).flatMap(section =>
     (section.lessons || []).filter(lesson => lesson.is_published).map(lesson => lesson.id)
   );
@@ -71,5 +75,6 @@ export default async function CourseDetails({ params }: Props) {
           })}</div>
         </section>
       )}</div>}
+    {enrollment && <section className="mt-10"><div className="flex items-center justify-between gap-3"><h2 className="text-2xl font-black">الاختبارات والتقييمات</h2><Link href="/certificates" className="font-bold text-forest underline">شهاداتي</Link></div>{!assessments?.length ? <p className="mt-4 rounded-2xl border border-dashed p-5 text-slate-500">لا توجد اختبارات منشورة حالياً.</p> : <div className="mt-4 space-y-3">{assessments.map(a => <Link key={a.id} href={`/assessments/${a.id}`} className="flex items-center justify-between rounded-xl border bg-white p-4"><b>{a.title}</b><span className="text-sm text-slate-500">درجة النجاح {a.passing_score}% · بدء الاختبار ←</span></Link>)}</div>}</section>}
   </main>;
 }
