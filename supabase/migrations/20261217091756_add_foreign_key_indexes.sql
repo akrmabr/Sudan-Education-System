@@ -1,0 +1,14 @@
+create index if not exists assessment_attempts_assessment_id_idx on public.assessment_attempts (assessment_id);
+create index if not exists assessments_section_id_idx on public.assessments (section_id);
+create index if not exists categories_parent_id_idx on public.categories (parent_id);
+create index if not exists certificates_course_id_idx on public.certificates (course_id);
+create index if not exists certificates_learner_id_idx on public.certificates (learner_id);
+create index if not exists course_reviews_learner_id_idx on public.course_reviews (learner_id);
+create index if not exists courses_organization_id_idx on public.courses (organization_id);
+create index if not exists learning_path_courses_course_id_idx on public.learning_path_courses (course_id);
+create index if not exists learning_paths_created_by_idx on public.learning_paths (created_by);
+create index if not exists organization_members_user_id_idx on public.organization_members (user_id);
+create index if not exists organizations_created_by_idx on public.organizations (created_by);
+create index if not exists question_options_question_id_idx on public.question_options (question_id);
+create index if not exists questions_assessment_id_idx on public.questions (assessment_id);
+create index if not exists transactions_course_id_idx on public.transactions (course_id);

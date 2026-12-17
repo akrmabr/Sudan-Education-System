@@ -2,23 +2,22 @@
 
 A bilingual, Sudan-focused learning platform connecting academic education, vocational training, professional skills, instructors, institutions, and learners.
 
-## Product scope
-- Learner, instructor, organization, and platform-administration workspaces.
-- Course catalog, structured lessons, enrollment, progress, assessments, certificates, and learning paths.
-- Arabic and English interface foundations, responsive web and installable PWA.
-- Freemium and paid learning foundations; payment settlement remains provider-integrated work.
-- Supabase Auth, PostgreSQL, and Row Level Security.
-
-## Stack
-Next.js App Router, TypeScript, Tailwind CSS, Supabase, PostgreSQL.
+## Included foundation
+- Next.js App Router, TypeScript, Tailwind CSS and Supabase SSR clients.
+- Arabic landing page, learner sign-up/login, learner dashboard and published-course catalog.
+- Generated TypeScript database types from the linked Supabase project.
+- Existing Supabase relational schema covering identity, organizations, catalog, learning, assessment, certificates, paths, notifications and transactions.
+- Row Level Security enabled on the application's public tables.
+- CI workflow for TypeScript and production build checks.
 
 ## Local development
-1. Install Node.js 20.9+.
-2. Copy `.env.example` to `.env.local` and fill the Supabase URL and publishable key.
-3. Run `npm install`, then `npm run dev`.
+1. Use Node.js 20.9 or newer.
+2. Copy `.env.example` to `.env.local`.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project.
+4. Run `npm install`, then `npm run dev`.
 
-## Database
-The initial schema is applied to the linked Supabase project and mirrored under `supabase/migrations`. Review `docs/architecture.md` and `docs/security.md` before production use.
+## Database status
+The linked Supabase project already contains the live schema and migrations. The foreign-key index migration is mirrored in `supabase/migrations`. The original baseline migration SQL still needs to be exported and checked into this repository before a clean database can be bootstrapped from source alone.
 
-## Status
-Foundation milestone. This repository does not claim production readiness: payments, live streaming, video delivery, email delivery, moderation workflows, and end-to-end tests require provider configuration and further implementation.
+## Not production-complete
+Payment provider integration, live classrooms, video delivery, instructor studio, institution administration, server-side exam grading, certificate issuance/verification, notifications delivery and full end-to-end testing remain future milestones. Do not treat this repository as production-ready yet.
