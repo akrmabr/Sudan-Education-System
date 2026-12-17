@@ -10,7 +10,7 @@ export default async function LiveSessions({searchParams}:{searchParams:Promise<
  if(!user) redirect("/login");
  const [{data:courses},{data:sessions,error}]=await Promise.all([
   db.from("courses").select("id,title").eq("instructor_id",user.id).order("created_at",{ascending:false}),
-  db.from("live_sessions").select("id,course_id,title,description,starts_at,ends_at,meeting_url,status,courses(title)").eq("instructor_id",user.id).order("starts_at",{ascending:false}).limit(100)
+  db.from("live_sessions").select("id,course_id,title,description,starts_at,ends_at,meeting_url,status").eq("instructor_id",user.id).order("starts_at",{ascending:false}).limit(100)
  ]);
  return <main dir="rtl" className="mx-auto max-w-5xl p-6">
   <header className="flex items-center justify-between"><Link href="/instructor" className="font-bold text-forest">لوحة المحاضر</Link><Link href="/dashboard" className="text-sm">لوحة التحكم</Link></header>
@@ -35,7 +35,7 @@ export default async function LiveSessions({searchParams}:{searchParams:Promise<
   <section className="mt-9"><h2 className="text-xl font-black">الحصص المجدولة</h2>
    {error?<p className="mt-4 text-red-600">تعذر تحميل الحصص.</p>:!sessions?.length?<p className="mt-4 rounded-2xl border border-dashed p-8 text-slate-500">لا توجد حصص حتى الآن.</p>:
    <div className="mt-4 space-y-3">{sessions.map(s=><article key={s.id} className="rounded-2xl border bg-white p-5">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{s.title}</h3><p className="mt-1 text-sm text-slate-500">{Array.isArray(s.courses)?s.courses[0]?.title:s.courses?.title}</p><p className="mt-2 text-sm">{new Date(s.starts_at).toLocaleString("ar-SD")} – {new Date(s.ends_at).toLocaleTimeString("ar-SD",{hour:"2-digit",minute:"2-digit"})}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{s.status==="scheduled"?"مجدولة":s.status==="cancelled"?"ملغاة":"مكتملة"}</span></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-black">{s.title}</h3><p className="mt-1 text-sm text-slate-500">{courses?.find(c=>c.id===s.course_id)?.title}</p><p className="mt-2 text-sm">{new Date(s.starts_at).toLocaleString("ar-SD")} – {new Date(s.ends_at).toLocaleTimeString("ar-SD",{hour:"2-digit",minute:"2-digit"})}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{s.status==="scheduled"?"مجدولة":s.status==="cancelled"?"ملغاة":"مكتملة"}</span></div>
     {s.description&&<p className="mt-3 text-sm text-slate-500">{s.description}</p>}
     <div className="mt-4 flex flex-wrap gap-2"><a href={s.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-forest px-4 py-2 text-sm font-bold text-white">فتح رابط الاجتماع</a>
     {s.status==="scheduled"&&<><form action={updateLiveSessionStatus}><input type="hidden" name="sessionId" value={s.id}/><input type="hidden" name="status" value="completed"/><button className="rounded-lg border px-4 py-2 text-sm font-bold">تحديد كمكتملة</button></form><form action={updateLiveSessionStatus}><input type="hidden" name="sessionId" value={s.id}/><input type="hidden" name="status" value="cancelled"/><button className="rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-700">إلغاء</button></form></>}
