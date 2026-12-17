@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {createOrganization,addMemberByEmail,removeMember,cancelInvitation} from "./actions";
+import {createOrganization,addMemberByEmail,removeMember,cancelInvitation,updateMemberRole} from "./actions";
 
 type P={searchParams:Promise<{error?:string;created?:string;updated?:string}>};
 
@@ -30,13 +30,13 @@ export default async function Organizations({searchParams}:P){
    {!memberships?.length&&<p className="mt-3 rounded-xl border border-dashed p-5 text-slate-500">لم تنضم إلى مؤسسة بعد.</p>}
    {memberships?.map(m=>{const org=Array.isArray(m.organizations)?m.organizations[0]:m.organizations;if(!org)return null;const admin=m.member_role==="owner"||m.member_role==="admin";return <article key={m.organization_id} className="mt-4 rounded-2xl border bg-white p-5">
     <div><h3 className="text-lg font-black">{org.name}</h3><p className="text-sm text-slate-500">{org.slug} · {m.member_role} · {org.is_verified?"موثقة":"بانتظار التوثيق"}</p>{org.description&&<p className="mt-2 text-sm">{org.description}</p>}</div>
-    {admin&&<OrganizationMembers db={db} orgId={m.organization_id}/>}
+    {admin&&<OrganizationMembers db={db} orgId={m.organization_id} currentUserId={user.id}/>}
    </article>})}
   </section>
  </main>;
 }
 
-async function OrganizationMembers({db,orgId}:{db:Awaited<ReturnType<typeof createClient>>;orgId:string}){
+async function OrganizationMembers({db,orgId,currentUserId}:{db:Awaited<ReturnType<typeof createClient>>;orgId:string;currentUserId:string}){
  const [{data:rows},{data:invitations}]=await Promise.all([
   db.rpc("list_organization_members",{p_organization_id:orgId}),
   db.rpc("list_organization_invitations",{p_organization_id:orgId})
@@ -52,7 +52,9 @@ async function OrganizationMembers({db,orgId}:{db:Awaited<ReturnType<typeof crea
   <div className="mt-3 space-y-2">
    {rows?.map((r:{user_id:string;display_name:string;member_role:string})=><div key={r.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 p-3 text-sm">
     <span>{r.display_name} · {r.member_role}</span>
-    {r.member_role!=="owner"&&<form action={removeMember}><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="userId" value={r.user_id}/><button className="font-bold text-red-600">إزالة</button></form>}
+    {r.member_role!=="owner"&&<div className="flex flex-wrap items-center gap-2">
+    <form action={updateMemberRole} className="flex items-center gap-2"><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="userId" value={r.user_id}/><select name="role" defaultValue={r.member_role} className="rounded-lg border bg-white p-2" aria-label="صلاحية العضو"><option value="member">عضو</option><option value="instructor">محاضر</option><option value="admin">مدير</option></select><button className="font-bold text-forest">حفظ الصلاحية</button></form>
+    <form action={removeMember}><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="userId" value={r.user_id}/><button className="font-bold text-red-600">إزالة</button></form>}
    </div>)}
   </div>
   <div className="mt-5">
