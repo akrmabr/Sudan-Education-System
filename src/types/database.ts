@@ -932,7 +932,9 @@ export type Database = {
       list_organization_members: { Args: { p_organization_id: string }; Returns: { user_id: string; display_name: string; member_role: string; created_at: string }[] }
       add_organization_member_by_email: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: boolean }
       invite_organization_member: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: string }
-      accept_my_organization_invitations: { Args: Record<PropertyKey, never>; Returns: number }\n      list_organization_invitations: { Args: { p_organization_id: string }; Returns: { invitation_id: string; email: string; member_role: string; created_at: string; expires_at: string }[] }\n      cancel_organization_invitation: { Args: { p_organization_id: string; p_invitation_id: string }; Returns: boolean }
+      accept_my_organization_invitations: { Args: Record<PropertyKey, never>; Returns: number }
+      list_organization_invitations: { Args: { p_organization_id: string }; Returns: { invitation_id: string; email: string; member_role: string; created_at: string; expires_at: string }[] }
+      cancel_organization_invitation: { Args: { p_organization_id: string; p_invitation_id: string }; Returns: boolean }
     }
     Enums: {
       app_role:
