@@ -37,6 +37,11 @@ export async function createCourse(formData: FormData) {
       .eq("organization_id", organizationId).eq("user_id", user.id)
       .in("member_role", ["owner", "admin", "instructor"]).maybeSingle();
     if (!membership) redirect("/instructor?error=organization");
+  } else {
+    const { data: globalRole } = await db.from("user_roles").select("role")
+      .eq("user_id", user.id).in("role", ["instructor", "organization_admin", "platform_admin"])
+      .limit(1).maybeSingle();
+    if (!globalRole) redirect("/instructor?error=organization");
   }
   const slug = cleanSlug(String(formData.get("slug") || title)) || crypto.randomUUID();
   const { data, error } = await db.from("courses").insert({
