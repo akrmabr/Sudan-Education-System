@@ -930,7 +930,7 @@ export type Database = {
       create_organization: { Args: { p_name: string; p_slug: string; p_description?: string | null; p_country_code?: string | null }; Returns: string }
       manage_organization_member: { Args: { p_organization_id: string; p_user_id: string; p_member_role: string; p_remove?: boolean }; Returns: boolean }
       list_organization_members: { Args: { p_organization_id: string }; Returns: { user_id: string; display_name: string; member_role: string; created_at: string }[] }
-      add_organization_member_by_email: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: boolean }
+      add_organization_member_by_email: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: boolean }\n      invite_organization_member: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: string }\n      accept_my_organization_invitations: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       app_role:
