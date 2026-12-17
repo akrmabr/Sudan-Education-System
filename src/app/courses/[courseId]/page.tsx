@@ -54,9 +54,12 @@ export default async function CourseDetails({ params, searchParams }: Props) {
       </div>}
       {!user ? <Link href="/login" className="mt-7 inline-block rounded-xl bg-white px-6 py-3 font-bold text-ink">سجّل الدخول للالتحاق</Link>
         : enrollment ? <p className="mt-7 inline-block rounded-xl bg-emerald-900 px-6 py-3 font-bold">أنت مسجل في هذه الدورة</p>
-        : Number(course.price) > 0 ? <form action={requestCoursePayment} className="mt-7">
+        : Number(course.price) > 0 ? <form action={requestCoursePayment} className="mt-7 grid max-w-xl gap-3">
             <input type="hidden" name="courseId" value={course.id}/>
-            <button className="rounded-xl bg-white px-6 py-3 font-bold text-ink">طلب الدفع والتسجيل</button>
+            <label className="grid gap-2 text-sm font-bold text-white">رقم مرجع التحويل أو ملاحظة الدفع (اختياري)
+              <input name="paymentNote" maxLength={240} placeholder="أدخل رقم العملية أو اسم المحوّل" className="rounded-xl border border-white/30 bg-white p-3 text-ink"/>
+            </label>
+            <button className="w-fit rounded-xl bg-white px-6 py-3 font-bold text-ink">إرسال طلب الدفع للمراجعة</button>
           </form> : <form action={enrollInCourse} className="mt-7">
             <input type="hidden" name="courseId" value={course.id}/>
             <button className="rounded-xl bg-white px-6 py-3 font-bold text-ink">التحق بالدورة الآن</button>
