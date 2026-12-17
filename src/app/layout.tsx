@@ -1,0 +1,3 @@
+import type {Metadata} from "next";import "./globals.css";
+export const metadata:Metadata={title:{default:"Sudan Education System | تعلّم للمستقبل",template:"%s | Sudan Education System"},description:"منصة تعليمية سودانية تجمع التعليم الأكاديمي والمهني والمهارات.",manifest:"/manifest.webmanifest",applicationName:"Sudan Education System"};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="ar" dir="rtl"><body>{children}</body></html>}
