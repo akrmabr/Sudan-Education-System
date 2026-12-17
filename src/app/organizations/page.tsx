@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {createOrganization,addMemberByEmail,removeMember,cancelInvitation,updateMemberRole,updateOrganizationDetails} from "./actions";
 
-type P={searchParams:Promise<{error?:string;created?:string;updated?:string}>};
+type P={searchParams:Promise<{error?:string;created?:string;updated?:string;mail?:string}>};
 type Org={id:string;name:string;slug:string;description:string|null;is_verified:boolean;website_url?:string|null;country_code?:string|null};
 
 export default async function Organizations({searchParams}:P){
@@ -16,6 +16,9 @@ export default async function Organizations({searchParams}:P){
   <h1 className="mt-7 text-3xl font-black">المؤسسات التعليمية</h1>
   {q.error&&<p className="mt-4 text-red-600">تعذر تنفيذ العملية. تحقق من البيانات والصلاحيات.</p>}
   {(q.created||q.updated)&&<p className="mt-4 text-emerald-700">تم تنفيذ العملية بنجاح.</p>}
+  {q.mail==="sent"&&<p className="mt-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">تم إرسال رسالة الدعوة عبر البريد الإلكتروني.</p>}
+  {q.mail==="pending"&&<p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">تم حفظ الدعوة في قائمة الإرسال، لكن خدمة البريد غير مهيأة أو تعذر الإرسال بعد. لم نعرضها كرسالة مرسلة.</p>}
+  {q.mail==="member"&&<p className="mt-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-800">تمت إضافة الحساب الموجود إلى المؤسسة.</p>}
   <section className="mt-7 rounded-2xl border bg-white p-6">
    <h2 className="text-xl font-black">تسجيل مؤسسة جديدة</h2>
    <form action={createOrganization} className="mt-4 grid gap-3">
@@ -38,7 +41,7 @@ export default async function Organizations({searchParams}:P){
 }
 
 async function OrganizationMembers({db,orgId,org}:{db:Awaited<ReturnType<typeof createClient>>;orgId:string;org:Org}){
- const [{data:rows},{data:invitations},{count:courseCount}]=await Promise.all([
+ const [{data:rows},{data:invitations},{count:courseCount},{data:deliveries}]=await Promise.all([
   db.rpc("list_organization_members",{p_organization_id:orgId}),
   db.rpc("list_organization_invitations",{p_organization_id:orgId}),
   db.from("courses").select("id",{count:"exact",head:true}).eq("organization_id",orgId)
@@ -77,10 +80,10 @@ async function OrganizationMembers({db,orgId,org}:{db:Awaited<ReturnType<typeof 
     </div>}
    </div>)}
   </div>
-  <div className="mt-5"><h5 className="font-bold">الدعوات المعلّقة</h5>
+  <div className="mt-5"><h5 className="font-bold">الدعوات المعلّقة وحالة البريد</h5>
    {!invitations?.length&&<p className="mt-2 text-sm text-slate-500">لا توجد دعوات معلّقة.</p>}
    <div className="mt-2 space-y-2">{invitations?.map((i:{invitation_id:string;email:string;member_role:string;expires_at:string})=><div key={i.invitation_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-    <span><b>{i.email}</b> · {i.member_role} · تنتهي {new Date(i.expires_at).toLocaleDateString("ar")}</span>
+    <span><b>{i.email}</b> · {i.member_role} · تنتهي {new Date(i.expires_at).toLocaleDateString("ar")} · {deliveries?.find((d:{invitation_id:string;status:string})=>d.invitation_id===i.invitation_id)?.status==="sent"?"تم إرسال البريد": "بانتظار إرسال البريد"}</span>
     <form action={cancelInvitation}><input type="hidden" name="organizationId" value={orgId}/><input type="hidden" name="invitationId" value={i.invitation_id}/><button className="font-bold text-red-600">إلغاء الدعوة</button></form>
    </div>)}</div>
   </div>
