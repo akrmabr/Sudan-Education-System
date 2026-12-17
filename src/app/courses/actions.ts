@@ -4,6 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export async function requestCoursePayment(formData: FormData) {
+  const courseId = String(formData.get("courseId") || "");
+  if (!courseId) redirect("/courses");
+  const db = await createClient();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await db.rpc("request_course_payment", { p_course_id: courseId });
+  if (error) redirect(`/courses/${courseId}?payment=error`);
+  revalidatePath(`/courses/${courseId}`);
+  redirect(`/courses/${courseId}?payment=pending`);
+}
+
 export async function enrollInCourse(formData: FormData) {
   const courseId = String(formData.get("courseId") || "");
   if (!courseId) redirect("/courses");
@@ -14,12 +26,13 @@ export async function enrollInCourse(formData: FormData) {
 
   const { data: course } = await db
     .from("courses")
-    .select("id")
+    .select("id,price")
     .eq("id", courseId)
     .eq("status", "published")
     .maybeSingle();
 
   if (!course) redirect("/courses");
+  if (Number(course.price) > 0) redirect(`/courses/${courseId}?payment=required`);
 
   const { data: existing } = await db
     .from("enrollments")
