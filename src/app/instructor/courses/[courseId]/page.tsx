@@ -11,10 +11,13 @@ export default async function ManageCourse({ params, searchParams }: Props) {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role } = await db.from("user_roles").select("role")
-    .eq("user_id", user.id).in("role", ["instructor", "organization_admin", "platform_admin"])
-    .limit(1).maybeSingle();
-  if (!role) redirect("/dashboard");
+  const [{ data: role }, { data: membership }] = await Promise.all([
+    db.from("user_roles").select("role").eq("user_id", user.id)
+      .in("role", ["instructor", "organization_admin", "platform_admin"]).limit(1).maybeSingle(),
+    db.from("organization_members").select("organization_id")
+      .eq("user_id", user.id).in("member_role", ["owner", "admin", "instructor"]).limit(1).maybeSingle(),
+  ]);
+  if (!role && !membership) redirect("/dashboard");
   const { data: course } = await db.from("courses").select("id,title,status")
     .eq("id", courseId).eq("instructor_id", user.id).maybeSingle();
   if (!course) notFound();
