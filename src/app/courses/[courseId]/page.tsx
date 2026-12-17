@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { enrollInCourse } from "../actions";
+import { enrollInCourse, requestCoursePayment } from "../actions";
 
 type Props = { params: Promise<{ courseId: string }> };
 
@@ -48,13 +48,22 @@ export default async function CourseDetails({ params }: Props) {
         <span>{course.estimated_minutes} دقيقة تعليمية</span>
         <span>{Number(course.price) === 0 ? "مجانية" : `${course.price} ${course.currency}`}</span>
       </div>
+      {user && <div className="mt-4 space-y-2 text-sm">
+        {course.price > 0 && <p className="text-amber-200">الدورة مدفوعة. لن يتم فتح المحتوى قبل تأكيد الدفع.</p>}
+      </div>}
       {!user ? <Link href="/login" className="mt-7 inline-block rounded-xl bg-white px-6 py-3 font-bold text-ink">سجّل الدخول للالتحاق</Link>
         : enrollment ? <p className="mt-7 inline-block rounded-xl bg-emerald-900 px-6 py-3 font-bold">أنت مسجل في هذه الدورة</p>
-        : <form action={enrollInCourse} className="mt-7">
+        : Number(course.price) > 0 ? <form action={requestCoursePayment} className="mt-7">
+            <input type="hidden" name="courseId" value={course.id}/>
+            <button className="rounded-xl bg-white px-6 py-3 font-bold text-ink">طلب الدفع والتسجيل</button>
+          </form> : <form action={enrollInCourse} className="mt-7">
             <input type="hidden" name="courseId" value={course.id}/>
             <button className="rounded-xl bg-white px-6 py-3 font-bold text-ink">التحق بالدورة الآن</button>
           </form>}
     </section>
+    { (await Promise.resolve(true)) && <div className="mt-4 space-y-2">
+      {/* Payment feedback is driven by the query string in the action redirect. */}
+    </div>}
     <div className="mt-9 flex items-center justify-between">
       <h2 className="text-2xl font-black">محتوى الدورة</h2>
       <span className="text-sm text-slate-500">{completed.size} درس مكتمل</span>
