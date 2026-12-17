@@ -11,6 +11,7 @@ type PaymentRow = {
   amount: number;
   currency: string;
   created_at: string;
+  payment_note: string | null;
 };
 
 export default async function InstructorPayments({
@@ -56,6 +57,7 @@ export default async function InstructorPayments({
                 <strong>{payment.amount} {payment.currency}</strong>
               </div>
               <p className="mt-3 text-xs text-slate-500">رقم الطلب: {payment.transaction_id}</p>
+              {payment.payment_note && <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">مرجع التحويل: {payment.payment_note}</p>}
               <div className="mt-4 flex flex-wrap gap-2">
                 <form action={reviewPayment}>
                   <input type="hidden" name="transactionId" value={payment.transaction_id} />
