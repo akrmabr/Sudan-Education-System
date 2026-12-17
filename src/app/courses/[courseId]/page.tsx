@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { enrollInCourse, requestCoursePayment } from "../actions";
 
-type Props = { params: Promise<{ courseId: string }> };
+type Props = { params: Promise<{ courseId: string }>; searchParams: Promise<{ payment?: string }> };
 
 export default async function CourseDetails({ params }: Props) {
   const { courseId } = await params;
