@@ -7,7 +7,7 @@ export default async function InstructorPayments({searchParams}:{searchParams:Pr
   const db=await createClient();
   const {data:{user}}=await db.auth.getUser();
   if(!user) return <main dir="rtl" className="mx-auto max-w-5xl p-6"><Link href="/login">سجّل الدخول</Link></main>;
-  const {data:payments,error}=await db.rpc("list_pending_course_payments");
+  const {data:payments,error}=await db.rpc("list_pending_course_payments");\n  type PaymentRow = {transaction_id:string;course_id:string;course_title:string;learner_id:string;learner_name:string;amount:number;currency:string;created_at:string};\n  const paymentRows = (payments || []) as PaymentRow[];
   const paymentRows=(payments||[]) as Array<{transaction_id:string;course_id:string;course_title:string;learner_id:string;learner_name:string;amount:number;currency:string;created_at:string}>;
   return <main dir="rtl" className="mx-auto max-w-5xl p-6">
     <header className="flex items-center justify-between"><Link href="/instructor" className="font-bold text-forest">لوحة المحاضر</Link><Link href="/dashboard" className="text-sm">لوحة التحكم</Link></header>
