@@ -52,17 +52,21 @@ Deno.serve(async (req) => {
     return Response.json({ error: "Organization administrator required" }, { status: 403, headers: cors });
   }
 
-  const { data: queued } = await admin.from("organization_email_outbox")
-    .select("id,status,attempts,next_attempt_at").eq("invitation_id", invitationId).maybeSingle();
-  if (!queued) return Response.json({ error: "Email delivery job not found" }, { status: 404, headers: cors });
-  if (queued.status === "sent") return Response.json({ status: "sent", duplicate: true }, { headers: cors });
-  if (queued.status === "sending") return Response.json({ error: "Email is already being sent" }, { status: 409, headers: cors });
   const forceRetry = bodyForceRetry(req);
-  if (!forceRetry && new Date(queued.next_attempt_at) > new Date()) return Response.json({ status: queued.status, retryAfter: queued.next_attempt_at }, { status: 429, headers: cors });
-
-  await admin.from("organization_email_outbox").update({
-    status: "sending", attempts: queued.attempts + 1, updated_at: new Date().toISOString(), last_error: null
-  }).eq("id", queued.id);
+  const { data: claims, error: claimError } = await admin.rpc("claim_organization_invitation_email", {
+    p_invitation_id: invitationId,
+    p_force: forceRetry
+  });
+  if (claimError) return Response.json({ error: "Could not claim email delivery job" }, { status: 500, headers: cors });
+  const queued = claims?.[0];
+  if (!queued) {
+    const { data: current } = await admin.from("organization_email_outbox")
+      .select("status,next_attempt_at,updated_at").eq("invitation_id", invitationId).maybeSingle();
+    if (!current) return Response.json({ error: "Email delivery job not found" }, { status: 404, headers: cors });
+    if (current.status === "sent") return Response.json({ status: "sent", duplicate: true }, { headers: cors });
+    if (current.status === "sending") return Response.json({ error: "Email is already being sent" }, { status: 409, headers: cors });
+    return Response.json({ status: current.status, retryAfter: current.next_attempt_at }, { status: 429, headers: cors });
+  }
 
   const orgValue = invitation.organizations as unknown as { name: string } | null;
   const organizationName = orgValue?.name || "المؤسسة التعليمية";
