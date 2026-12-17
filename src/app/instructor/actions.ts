@@ -8,10 +8,13 @@ async function requireInstructor() {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const { data: role } = await db.from("user_roles").select("role")
-    .eq("user_id", user.id).in("role", ["instructor", "organization_admin", "platform_admin"])
-    .limit(1).maybeSingle();
-  if (!role) redirect("/dashboard");
+  const [{ data: role }, { data: membership }] = await Promise.all([
+    db.from("user_roles").select("role").eq("user_id", user.id)
+      .in("role", ["instructor", "organization_admin", "platform_admin"]).limit(1).maybeSingle(),
+    db.from("organization_members").select("organization_id")
+      .eq("user_id", user.id).in("member_role", ["owner", "admin", "instructor"]).limit(1).maybeSingle(),
+  ]);
+  if (!role && !membership) redirect("/dashboard");
   return { db, user };
 }
 
@@ -28,10 +31,17 @@ export async function createCourse(formData: FormData) {
   const level = String(formData.get("level") || "beginner");
   if (title.length < 4 || title.length > 160) redirect("/instructor?error=title");
   const { db, user } = await requireInstructor();
+  const organizationId = String(formData.get("organizationId") || "").trim();
+  if (organizationId) {
+    const { data: membership } = await db.from("organization_members").select("organization_id")
+      .eq("organization_id", organizationId).eq("user_id", user.id)
+      .in("member_role", ["owner", "admin", "instructor"]).maybeSingle();
+    if (!membership) redirect("/instructor?error=organization");
+  }
   const slug = cleanSlug(String(formData.get("slug") || title)) || crypto.randomUUID();
   const { data, error } = await db.from("courses").insert({
     title, subtitle: subtitle || null, description: description || null,
-    level, slug, instructor_id: user.id, status: "draft",
+    level, slug, instructor_id: user.id, organization_id: organizationId || null, status: "draft",
   }).select("id").single();
   if (error || !data) redirect("/instructor?error=create");
   revalidatePath("/instructor");
