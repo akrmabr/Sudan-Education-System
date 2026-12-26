@@ -14,6 +14,6 @@ Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functio
 
 ## Deploy the function
 
-Deploy `supabase/functions/send-organization-invitation/index.ts` to project `kbbscvdzgbipxqobxgyq`. The function uses the authenticated caller's JWT and checks that they are an owner/admin of the invitation's organization before sending.
+Deploy `supabase/functions/send-organization-invitation/index.ts` to project `noxsaxcpbbfzsgqoaush`. The function uses the authenticated caller's JWT and checks that they are an owner/admin of the invitation's organization before sending.
 
 After deployment, invoke it from the server action when an invitation is created. Until the three Resend/app secrets are configured and the function is deployed, invitations remain safely queued and are not reported as sent.
