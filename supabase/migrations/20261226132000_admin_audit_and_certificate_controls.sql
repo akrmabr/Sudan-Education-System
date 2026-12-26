@@ -38,7 +38,7 @@ declare
   v_changed text[];
 begin
   if not public.is_platform_admin() then
-    return coalesce(new,old);
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
   v_new := case when tg_op in ('INSERT','UPDATE') then to_jsonb(new) else null end;
   v_old := case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) else null end;
@@ -54,7 +54,7 @@ begin
   insert into public.admin_audit_logs(actor_id,action,entity_type,entity_id,details)
   values(auth.uid(),lower(tg_table_name||'.'||tg_op),tg_table_name,v_entity_id,
     jsonb_build_object('changed_fields',to_jsonb(v_changed),'operation',tg_op));
-  return coalesce(new,old);
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
 revoke all on function public.capture_platform_admin_audit() from public,anon,authenticated;
