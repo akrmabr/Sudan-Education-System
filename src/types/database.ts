@@ -874,6 +874,62 @@ export type Database = {
           },
         ]
       }
+      platform_settings: {
+        Row: {
+          brand_color: string
+          default_language: string
+          id: boolean
+          logo_url: string | null
+          maintenance_mode: boolean
+          platform_name: string
+          platform_tagline: string
+          registration_enabled: boolean
+          require_email_confirmation: boolean
+          support_email: string | null
+          support_phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          brand_color?: string
+          default_language?: string
+          id?: boolean
+          logo_url?: string | null
+          maintenance_mode?: boolean
+          platform_name?: string
+          platform_tagline?: string
+          registration_enabled?: boolean
+          require_email_confirmation?: boolean
+          support_email?: string | null
+          support_phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          brand_color?: string
+          default_language?: string
+          id?: boolean
+          logo_url?: string | null
+          maintenance_mode?: boolean
+          platform_name?: string
+          platform_tagline?: string
+          registration_enabled?: boolean
+          require_email_confirmation?: boolean
+          support_email?: string | null
+          support_phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
