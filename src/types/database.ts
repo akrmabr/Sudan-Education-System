@@ -609,6 +609,57 @@ export type Database = {
           },
         ]
       }
+      live_sessions: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          ends_at: string
+          id: string
+          instructor_id: string
+          meeting_url: string
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          id?: string
+          instructor_id: string
+          meeting_url: string
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          id?: string
+          instructor_id?: string
+          meeting_url?: string
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_sessions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string
@@ -644,6 +695,96 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_email_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          id: string
+          invitation_id: string
+          last_error: string | null
+          next_attempt_at: string
+          provider_message_id: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          invitation_id: string
+          last_error?: string | null
+          next_attempt_at?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          invitation_id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_email_outbox_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: true
+            referencedRelation: "organization_invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          member_role: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by: string
+          member_role: string
+          organization_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          member_role?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -846,6 +987,7 @@ export type Database = {
           created_at: string
           currency: string
           id: string
+          payment_note: string | null
           provider: string | null
           provider_reference: string | null
           status: string
@@ -858,6 +1000,7 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          payment_note?: string | null
           provider?: string | null
           provider_reference?: string | null
           status?: string
@@ -869,6 +1012,7 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          payment_note?: string | null
           provider?: string | null
           provider_reference?: string | null
           status?: string
@@ -923,21 +1067,155 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      request_course_payment: { Args: { p_course_id: string }; Returns: { transaction_id: string; amount: number; currency: string }[] }
-      list_pending_course_payments: { Args: Record<PropertyKey, never>; Returns: { transaction_id: string; course_id: string; course_title: string; learner_id: string; learner_name: string; amount: number; currency: string; created_at: string }[] }
-      review_course_payment: { Args: { p_transaction_id: string; p_approve: boolean }; Returns: boolean }
-      publish_assessment: { Args: { p_assessment_id: string }; Returns: boolean }
-      submit_assessment_attempt: { Args: { p_assessment_id: string; p_answers: Json }; Returns: { attempt_id: string; score: number; passed: boolean }[] }
-      issue_course_certificate: { Args: { p_course_id: string }; Returns: { certificate_id: string; certificate_number: string; verification_code: string; issued_at: string }[] }
-      verify_course_certificate: { Args: { p_verification_code: string }; Returns: { is_valid: boolean; certificate_number: string; learner_name: string; course_title: string; issued_at: string }[] }
-      create_organization: { Args: { p_name: string; p_slug: string; p_description?: string | null; p_country_code?: string | null }; Returns: string }
-      manage_organization_member: { Args: { p_organization_id: string; p_user_id: string; p_member_role: string; p_remove?: boolean }; Returns: boolean }
-      list_organization_members: { Args: { p_organization_id: string }; Returns: { user_id: string; display_name: string; member_role: string; created_at: string }[] }
-      add_organization_member_by_email: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: boolean }
-      invite_organization_member: { Args: { p_organization_id: string; p_email: string; p_member_role: string }; Returns: string }
-      accept_my_organization_invitations: { Args: Record<PropertyKey, never>; Returns: number }
-      list_organization_invitations: { Args: { p_organization_id: string }; Returns: { invitation_id: string; email: string; member_role: string; created_at: string; expires_at: string }[] }
-      cancel_organization_invitation: { Args: { p_organization_id: string; p_invitation_id: string }; Returns: boolean }
+      accept_my_organization_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      add_organization_member_by_email: {
+        Args: {
+          p_email: string
+          p_member_role: string
+          p_organization_id: string
+        }
+        Returns: boolean
+      }
+      cancel_organization_invitation: {
+        Args: { p_invitation_id: string; p_organization_id: string }
+        Returns: boolean
+      }
+      claim_organization_invitation_email: {
+        Args: { p_force?: boolean; p_invitation_id: string }
+        Returns: {
+          attempts: number
+          id: string
+          next_attempt_at: string
+          status: string
+        }[]
+      }
+      create_organization: {
+        Args: {
+          p_country_code?: string
+          p_description?: string
+          p_name: string
+          p_slug: string
+        }
+        Returns: string
+      }
+      invite_organization_member: {
+        Args: {
+          p_email: string
+          p_member_role: string
+          p_organization_id: string
+        }
+        Returns: string
+      }
+      issue_course_certificate: {
+        Args: { p_course_id: string }
+        Returns: {
+          certificate_id: string
+          certificate_number: string
+          issued_at: string
+          verification_code: string
+        }[]
+      }
+      list_organization_email_deliveries: {
+        Args: { p_organization_id: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          email: string
+          invitation_id: string
+          last_error: string
+          sent_at: string
+          status: string
+        }[]
+      }
+      list_organization_invitations: {
+        Args: { p_organization_id: string }
+        Returns: {
+          created_at: string
+          email: string
+          expires_at: string
+          invitation_id: string
+          member_role: string
+        }[]
+      }
+      list_organization_members: {
+        Args: { p_organization_id: string }
+        Returns: {
+          created_at: string
+          display_name: string
+          member_role: string
+          user_id: string
+        }[]
+      }
+      list_pending_course_payments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          course_id: string
+          course_title: string
+          created_at: string
+          currency: string
+          learner_id: string
+          learner_name: string
+          payment_note: string
+          transaction_id: string
+        }[]
+      }
+      manage_organization_member: {
+        Args: {
+          p_member_role: string
+          p_organization_id: string
+          p_remove?: boolean
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      publish_assessment: {
+        Args: { p_assessment_id: string }
+        Returns: boolean
+      }
+      request_course_payment: {
+        Args: { p_course_id: string; p_payment_note?: string }
+        Returns: {
+          amount: number
+          currency: string
+          transaction_id: string
+        }[]
+      }
+      review_course_payment: {
+        Args: { p_approve: boolean; p_transaction_id: string }
+        Returns: boolean
+      }
+      submit_assessment_attempt: {
+        Args: { p_answers: Json; p_assessment_id: string }
+        Returns: {
+          attempt_id: string
+          passed: boolean
+          score: number
+        }[]
+      }
+      update_organization_details: {
+        Args: {
+          p_country_code?: string
+          p_description?: string
+          p_name: string
+          p_organization_id: string
+          p_website_url?: string
+        }
+        Returns: boolean
+      }
+      verify_course_certificate: {
+        Args: { p_verification_code: string }
+        Returns: {
+          certificate_number: string
+          course_title: string
+          is_valid: boolean
+          issued_at: string
+          learner_name: string
+        }[]
+      }
     }
     Enums: {
       app_role:
