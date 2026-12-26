@@ -1,6 +1,6 @@
 # تهيئة مدير المنصة لأول مرة
 
-> نفّذ هذه الخطوات بعد تطبيق جميع migrations الخاصة بلوحة الإدارة بالترتيب، بما فيها `20261226130000_platform_admin_console_policies.sql` و`20261226131000_admin_live_sessions.sql` و`20261226132000_admin_audit_and_certificate_controls.sql` و`20261226133000_platform_settings.sql`، على مشروع Supabase الصحيح.
+> نفّذ هذه الخطوات بعد تطبيق جميع migrations الخاصة بلوحة الإدارة بالترتيب، بما فيها `20261226130000_platform_admin_console_policies.sql` و`20261226131000_admin_live_sessions.sql` و`20261226132000_admin_audit_and_certificate_controls.sql` و`20261226133000_platform_settings.sql` و`20261226134000_public_platform_settings_rpc.sql`، على مشروع Supabase الصحيح.
 
 1. أنشئ حساباً عادياً من صفحة التسجيل في المنصة باستخدام البريد الذي سيُستخدم لإدارة النظام.
 2. افتح Supabase الخاص بمنصة التعليم، ثم SQL Editor.
@@ -28,5 +28,7 @@ on conflict (user_id, role) do nothing;
 - إدارة الشهادات تسمح بالإلغاء وإعادة التفعيل، وتُسجل هذه العمليات تلقائياً.
 - إعدادات اسم المنصة والوصف والشعار واللون واللغة وبيانات الدعم وسياسات التسجيل والصيانة تُحفظ في جدول `platform_settings` من `/admin/settings`.
 - أسرار البريد لا تُخزّن في قاعدة البيانات؛ يلزم ضبط `RESEND_API_KEY` و`APP_BASE_URL` و`EMAIL_FROM` في إعدادات Edge Function لتفعيل البريد.
-- حفظ سياسة التسجيل لا يغيّر إعدادات Supabase Auth تلقائياً، كما أن وضع الصيانة يحتاج ربطاً بواجهات الموقع قبل فرضه على الزوار.
+- `registration_enabled` يمنع الوصول إلى صفحة `/signup` عبر تطبيق الويب ويعرض صفحة توضيحية، لكنه لا يغلق نقطة Supabase Auth العامة إذا استُدعيت مباشرة خارج الموقع. إذا أردت منع إنشاء الحسابات على مستوى Auth نفسه، اضبط سياسة التسجيل في Supabase Auth أيضاً.
+- `maintenance_mode` يُفرض من middleware على صفحات الموقع العامة، مع استثناء لوحة الإدارة وتسجيل الدخول وصفحة الصيانة. إذا لم تُطبّق migrations، يتصرف middleware بطريقة fail-open ولا يحجب الموقع.
+- دالة `get_public_platform_settings()` لا تكشف إلا الحقول العامة المحددة اللازمة لقرار middleware؛ لا تمنح الزوار صلاحية قراءة جدول `platform_settings` نفسه.
 - النسخ الاحتياطي وبوابات الدفع الإلكترونية ما زالت غير مفعّلة.
