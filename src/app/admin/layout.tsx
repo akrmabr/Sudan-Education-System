@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {GraduationCap,LayoutDashboard,Users,BookOpen,Building2,Tags,Route,CalendarDays,Wallet,Settings,ShieldCheck,FileText,ClipboardCheck} from "lucide-react";
-const nav=[["/admin","نظرة عامة",LayoutDashboard],["/admin/users","المستخدمون والصلاحيات",Users],["/admin/courses","الدورات",BookOpen],["/admin/content","محرر المحتوى",FileText],["/admin/assessments","الاختبارات",ClipboardCheck],["/admin/organizations","المؤسسات",Building2],["/admin/categories","التصنيفات",Tags],["/admin/paths","المسارات التعليمية",Route],["/admin/sessions","الفصول المباشرة",CalendarDays],["/admin/transactions","المدفوعات",Wallet],["/admin/settings","إعدادات المنصة",Settings]] as const;
+import {GraduationCap,LayoutDashboard,Users,BookOpen,Building2,Tags,Route,CalendarDays,Wallet,Settings,ShieldCheck,FileText,ClipboardCheck,ScrollText,Award} from "lucide-react";
+const nav=[["/admin","نظرة عامة",LayoutDashboard],["/admin/users","المستخدمون والصلاحيات",Users],["/admin/courses","الدورات",BookOpen],["/admin/content","محرر المحتوى",FileText],["/admin/assessments","الاختبارات",ClipboardCheck],["/admin/organizations","المؤسسات",Building2],["/admin/categories","التصنيفات",Tags],["/admin/paths","المسارات التعليمية",Route],["/admin/sessions","الفصول المباشرة",CalendarDays],["/admin/transactions","المدفوعات",Wallet],["/admin/certificates","الشهادات",Award],["/admin/audit","سجل العمليات",ScrollText],["/admin/settings","إعدادات المنصة",Settings]] as const;
 export default async function AdminLayout({children}:{children:React.ReactNode}){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const {data:role}=await db.from("user_roles").select("role").eq("user_id",user.id).eq("role","platform_admin").maybeSingle();
