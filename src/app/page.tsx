@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowLeft, ArrowUpLeft, Award, BookOpen, BriefcaseBusiness, Building2,
-  CheckCircle2, ChevronLeft, GraduationCap, Layers3, LibraryBig, Search,
+  CheckCircle2, ChevronLeft, GraduationCap, Layers3, LibraryBig,
   ShieldCheck, Sparkles, Users, Video, Globe2, Clock3
 } from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
