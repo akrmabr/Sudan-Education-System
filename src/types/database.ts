@@ -1123,6 +1123,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_public_platform_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          platform_name: string
+          platform_tagline: string
+          logo_url: string | null
+          brand_color: string
+          default_language: string
+          support_email: string | null
+          support_phone: string | null
+          registration_enabled: boolean
+          maintenance_mode: boolean
+        }[]
+      }
       accept_my_organization_invitations: {
         Args: Record<PropertyKey, never>
         Returns: number
