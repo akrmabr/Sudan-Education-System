@@ -18,7 +18,8 @@ export async function middleware(req:NextRequest){
 
  // Public RPC returns only fields explicitly approved for public rendering.
  // Fail open if the migration has not yet been applied; never block sign-in/admin access.
- const {data:settings,error}=await supabase.rpc("get_public_platform_settings").maybeSingle();
+ const {data:rawSettings,error}=await supabase.rpc("get_public_platform_settings").maybeSingle();
+ const settings=rawSettings as {maintenance_mode:boolean;registration_enabled:boolean}|null;
  if(error||!settings)return res;
 
  const path=req.nextUrl.pathname;
