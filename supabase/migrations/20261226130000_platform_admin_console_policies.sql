@@ -73,12 +73,6 @@ for all to authenticated
 using (public.is_platform_admin())
 with check (public.is_platform_admin());
 
-drop policy if exists platform_admin_live_sessions_all on public.live_sessions;
-create policy platform_admin_live_sessions_all on public.live_sessions
-for all to authenticated
-using (public.is_platform_admin())
-with check (public.is_platform_admin());
-
 drop policy if exists platform_admin_learning_paths_all on public.learning_paths;
 create policy platform_admin_learning_paths_all on public.learning_paths
 for all to authenticated
@@ -129,7 +123,7 @@ grant select, insert, update, delete on
   public.profiles, public.user_roles, public.organizations,
   public.organization_members, public.categories, public.courses,
   public.course_sections, public.lessons, public.enrollments,
-  public.live_sessions, public.learning_paths, public.learning_path_courses,
+  public.learning_paths, public.learning_path_courses,
   public.assessments, public.questions, public.question_options,
   public.notifications
 to authenticated;
